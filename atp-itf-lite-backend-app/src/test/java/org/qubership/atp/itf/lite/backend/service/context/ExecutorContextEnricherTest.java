@@ -32,7 +32,7 @@ class ExecutorContextEnricherTest {
     void enrich_prefersProviderUserInfo_andDoesNotCallUserService() {
         UserInfo userInfo = org.mockito.Mockito.mock(UserInfo.class);
         when(userInfoProvider.get()).thenReturn(userInfo);
-        when(userInfo.getUsername()).thenReturn("John Doe");
+        when(userInfo.getFullName()).thenReturn("John Doe");
 
         Map<String, Object> ctx = new HashMap<>();
         enricher.enrich(ctx, "Bearer any", "My Request");
@@ -42,12 +42,25 @@ class ExecutorContextEnricherTest {
     }
 
     @Test
+    void enrich_usesUsername_whenFullNameIsBlank() {
+        UserInfo userInfo = org.mockito.Mockito.mock(UserInfo.class);
+        when(userInfoProvider.get()).thenReturn(userInfo);
+        when(userInfo.getFullName()).thenReturn("");
+        when(userInfo.getUsername()).thenReturn("admin");
+
+        Map<String, Object> ctx = new HashMap<>();
+        enricher.enrich(ctx, null, "Req");
+
+        assertEquals("admin", ctx.get(Constants.EXECUTOR_NAME_ITF_LITE));
+    }
+
+    @Test
     void enrich_usesTokenLookup_whenProviderIsNull() {
         when(userInfoProvider.get()).thenReturn(null);
 
         UserInfo userInfo = org.mockito.Mockito.mock(UserInfo.class);
         when(userService.getUserInfoByToken("Bearer token")).thenReturn(userInfo);
-        when(userInfo.getUsername()).thenReturn("Jane Roe");
+        when(userInfo.getFullName()).thenReturn("Jane Roe");
 
         Map<String, Object> ctx = new HashMap<>();
         enricher.enrich(ctx, "Bearer token", "Another Request");

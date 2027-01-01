@@ -58,12 +58,12 @@ public class ExecutorContextEnricher {
             userInfo = userService.getUserInfoByToken(bearerToken);
         }
 
-        String username = resolveUsername(userInfo);
+        String executorName = resolveExecutorDisplayName(userInfo);
 
         if (targetContext == null) {
             return;
         }
-        targetContext.putIfAbsent(Constants.EXECUTOR_NAME_ITF_LITE, username);
+        targetContext.putIfAbsent(Constants.EXECUTOR_NAME_ITF_LITE, executorName);
         if (StringUtils.isNotBlank(executedRequestName)) {
             targetContext.putIfAbsent(Constants.EXECUTION_REQUEST_NAME_ITF_LITE, executedRequestName);
         }
@@ -78,9 +78,13 @@ public class ExecutorContextEnricher {
         }
     }
 
-    private String resolveUsername(@Nullable UserInfo userInfo) {
+    private String resolveExecutorDisplayName(@Nullable UserInfo userInfo) {
         if (userInfo == null) {
             return UNKNOWN_USER;
+        }
+        String fullName = userInfo.getFullName();
+        if (StringUtils.isNotBlank(fullName)) {
+            return fullName.trim();
         }
         String username = userInfo.getUsername();
         return StringUtils.isNotBlank(username) ? username : UNKNOWN_USER;
